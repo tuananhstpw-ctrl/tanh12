@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Bài tập 18 - Game ghép đôi thẻ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        /* ===== RESET ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f2f2;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ===== SEMANTIC ===== */
+        main {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            margin-bottom: 5px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* ===== GRID LAYOUT ===== */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        /* Mobile: 2 cột */
+        @media (max-width: 600px) {
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            padding-top: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .card.flip .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            backface-visibility: hidden;
+        }
+
+        .card-front {
+            background: #4caf50;
+            color: white;
+        }
+
+        .card-back {
+            background: #2196f3;
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        /* Hover effect */
+        .card:hover .card-front {
+            background: #43a047;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            background: #ff5722;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e64a19;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <header>
+        <h1>🎮 Game Ghép Đôi Thẻ</h1>
+        <p>Memory Matching - 4 cặp thẻ</p>
+    </header>
+
+    <section class="info">
+        <div>Lượt click: <span id="moves">0</span></div>
+        <div>Đã khớp: <span id="matched">0</span>/4</div>
+    </section>
+
+    <section class="game-board" id="gameBoard"></section>
+
+    <footer>
+        <button onclick="resetGame()">🔄 Chơi lại</button>
+    </footer>
+</main>
+
+<script>
+    const icons = ['🍎', '🍌', '🍇', '🍓'];
+    let cards = [];
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let moves = 0;
+    let matchedPairs = 0;
+
+    const board = document.getElementById('gameBoard');
+    const movesText = document.getElementById('moves');
+    const matchedText = document.getElementById('matched');
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function createCards() {
+        board.innerHTML = '';
+        cards = shuffle([...icons, ...icons]);
+
+        cards.forEach(icon => {
+            const card = document.createElement('div');
+            card.classList.add('card');
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">?</div>
+                    <div class="card-back">${icon}</div>
+                </div>
+            `;
+            card.addEventListener('click', () => flipCard(card, icon));
+            board.appendChild(card);
+        });
+    }
+
+    function flipCard(card, icon) {
+        if (lockBoard || card.classList.contains('flip')) return;
+
+        card.classList.add('flip');
+
+        if (!firstCard) {
+            firstCard = { card, icon };
+            return;
+        }
+
+        secondCard = { card, icon };
+        moves++;
+        movesText.textContent = moves;
+        checkMatch();
+    }
+
+    function checkMatch() {
+        if (firstCard.icon === secondCard.icon) {
+            matchedPairs++;
+            matchedText.textContent = matchedPairs;
+            resetTurn();
+
+            if (matchedPairs === 4) {
+                setTimeout(() => {
+                    alert(`🎉 Bạn đã thắng sau ${moves} lượt click!`);
+                }, 300);
+            }
+        } else {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.card.classList.remove('flip');
+                secondCard.card.classList.remove('flip');
+                resetTurn();
+            }, 800);
+        }
+    }
+
+    function resetTurn() {
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+    }
+
+    function resetGame() {
+        moves = 0;
+        matchedPairs = 0;
+        movesText.textContent = 0;
+        matchedText.textContent = 0;
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+        createCards();
+    }
+
+    createCards();
+</script>
+</body>
+</html>
